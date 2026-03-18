@@ -1,0 +1,1567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CHC vs CIN — Yahoo Sports</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:-apple-system,'Helvetica Neue',Arial,sans-serif; background:#f0f0f0; color:#1a1a1a; font-size:13px; }
+
+/* ── ANIMATIONS ── */
+@keyframes pulse-live {
+  0%,100% { opacity:1; transform:scale(1); }
+  50% { opacity:0.4; transform:scale(0.8); }
+}
+@keyframes base-glow {
+  0%,100% { filter:drop-shadow(0 0 4px rgba(255,180,0,0.8)); }
+  50% { filter:drop-shadow(0 0 10px rgba(255,180,0,1)); }
+}
+@keyframes fade-in-up {
+  from { opacity:0; transform:translateY(6px); }
+  to { opacity:1; transform:translateY(0); }
+}
+@keyframes draw-line {
+  from { stroke-dashoffset: 600; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes batter-pulse {
+  0%,100% { background:#fffbf0; }
+  50% { background:#fff3cc; }
+}
+@keyframes count-pop {
+  0% { transform:scale(1); }
+  50% { transform:scale(1.15); }
+  100% { transform:scale(1); }
+}
+
+/* ── NAV ── */
+.top-nav {
+  background:#fff; border-bottom:1px solid #e0e0e0;
+  padding:0 16px; display:flex; align-items:center; gap:16px; height:44px;
+  position:sticky; top:0; z-index:200;
+}
+.nav-logo { font-size:18px; font-weight:900; color:#6001D2; letter-spacing:-0.5px; white-space:nowrap; flex-shrink:0; }
+.nav-logo span { color:#1a1a1a; }
+.nav-search {
+  flex:1; max-width:280px; background:#f5f5f5; border:1px solid #ddd;
+  border-radius:20px; padding:5px 14px; font-size:12px; color:#888;
+}
+.nav-links { display:flex; gap:16px; margin-left:auto; }
+.nav-links a { text-decoration:none; color:#333; font-size:13px; font-weight:500; white-space:nowrap; }
+.nav-links a.active { color:#6001D2; font-weight:700; }
+@media(max-width:640px) { .nav-search,.nav-links { display:none; } }
+
+/* ── SUB NAV ── */
+.sub-nav {
+  background:#fff; border-bottom:2px solid #6001D2;
+  padding:0 16px; display:flex; gap:20px; font-size:12px;
+  overflow-x:auto; scrollbar-width:none;
+}
+.sub-nav::-webkit-scrollbar { display:none; }
+.sub-nav a {
+  text-decoration:none; color:#555; padding:8px 0;
+  white-space:nowrap; border-bottom:2px solid transparent; margin-bottom:-2px; flex-shrink:0;
+}
+.sub-nav a.active { color:#6001D2; font-weight:700; border-bottom-color:#6001D2; }
+
+/* ── SCOREBOARD STRIP ── */
+.scoreboard-strip {
+  background:#1a1a2e; padding:8px 16px;
+  display:flex; gap:10px; overflow-x:auto; scrollbar-width:none;
+}
+.scoreboard-strip::-webkit-scrollbar { display:none; }
+.score-chip {
+  background:#2a2a4e; border-radius:6px; padding:6px 10px;
+  display:flex; align-items:center; gap:8px;
+  cursor:pointer; min-width:130px; flex-shrink:0;
+}
+.score-chip.active { background:#6001D2; }
+.score-chip .teams { display:flex; flex-direction:column; gap:2px; flex:1; }
+.score-chip .tr { display:flex; align-items:center; gap:5px; font-size:11px; color:#ccc; }
+.score-chip .tr .ab { font-weight:700; width:26px; color:#fff; font-size:11px; }
+.score-chip .tr .sc { font-weight:700; color:#fff; margin-left:auto; min-width:14px; text-align:right; }
+.score-chip .chip-st { font-size:9px; color:#aaa; padding:2px 5px; background:rgba(255,255,255,0.08); border-radius:3px; white-space:nowrap; }
+.chip-live-dot { width:6px; height:6px; border-radius:50%; background:#ff3b30; animation:pulse-live 1.2s ease-in-out infinite; flex-shrink:0; }
+
+/* ── GAMES STRIP (mid/mobile) ── */
+.games-strip {
+  display:none; background:#fff; border-bottom:1px solid #e8e8e8;
+  padding:8px 16px; gap:8px; overflow-x:auto; scrollbar-width:none;
+}
+.games-strip::-webkit-scrollbar { display:none; }
+.gs-chip {
+  border:1px solid #e0e0e0; border-radius:6px; padding:7px 10px;
+  flex-shrink:0; cursor:pointer; min-width:100px; background:#fff;
+}
+.gs-chip.active { border-color:#6001D2; background:#f5f0ff; }
+.gs-team { display:flex; align-items:center; gap:4px; font-size:11px; font-weight:600; color:#333; margin-bottom:1px; }
+.gs-team img { width:12px; height:12px; object-fit:contain; }
+.gs-score { margin-left:auto; font-weight:700; }
+.gs-stat { font-size:10px; color:#888; margin-top:2px; }
+.gs-stat.live { color:#d0021b; font-weight:600; }
+
+/* ── AD BANNER ── */
+.ad-banner {
+  background:linear-gradient(135deg,#1a1a1a 0%,#2d2d2d 50%,#1a1a1a 100%);
+  height:76px; display:flex; align-items:center; justify-content:center;
+  color:#fff; font-size:20px; font-weight:900; letter-spacing:1px;
+}
+.ad-banner span { color:#aaa; font-size:11px; font-weight:400; margin-left:10px; }
+@media(max-width:500px) { .ad-banner { height:52px; font-size:14px; } .ad-banner span { display:none; } }
+
+/* ── 3-COL LAYOUT ── */
+.page-body {
+  max-width:1280px; margin:0 auto;
+  display:grid; grid-template-columns:220px 1fr 280px;
+  gap:12px; padding:12px 16px; align-items:start;
+}
+@media(max-width:1100px) {
+  .page-body { grid-template-columns:1fr 260px; }
+  .left-col { display:none; }
+  .games-strip { display:flex; }
+}
+@media(max-width:700px) {
+  .page-body { grid-template-columns:1fr; padding:8px 10px; gap:8px; }
+}
+
+/* ── CARD ── */
+.card { background:#fff; border-radius:8px; overflow:hidden; margin-bottom:10px; }
+.card-header {
+  padding:10px 14px 8px; font-size:11px; font-weight:700;
+  text-transform:uppercase; letter-spacing:0.6px; color:#888;
+  border-bottom:1px solid #f0f0f0;
+}
+
+/* ── LEFT COL ── */
+.game-item { padding:8px 14px; border-bottom:1px solid #f5f5f5; cursor:pointer; }
+.game-item:last-child { border-bottom:none; }
+.game-item:hover { background:#fafafa; }
+.game-item.active { background:#f0ebff; }
+.gi-row { display:flex; align-items:center; gap:6px; margin-bottom:2px; }
+.gi-logo { width:15px; height:15px; border-radius:50%; overflow:hidden; flex-shrink:0; }
+.gi-logo img { width:100%; height:100%; object-fit:contain; }
+.gi-name { font-size:12px; font-weight:600; color:#222; flex:1; }
+.gi-score { font-size:12px; font-weight:700; color:#bbb; }
+.gi-score.w { color:#111; }
+.gi-status { font-size:10px; color:#888; margin-top:1px; padding-left:21px; }
+.gi-status.live { color:#d0021b; font-weight:600; }
+.stbl { width:100%; border-collapse:collapse; font-size:11px; }
+.stbl th { text-align:right; padding:4px 8px; color:#888; font-weight:600; font-size:10px; text-transform:uppercase; }
+.stbl th:first-child { text-align:left; }
+.stbl td { padding:5px 8px; border-bottom:1px solid #f5f5f5; text-align:right; color:#444; }
+.stbl td:first-child { text-align:left; }
+.stbl tr:last-child td { border-bottom:none; }
+.stbl .tc { display:flex; align-items:center; gap:4px; }
+.stbl .tc .dot { width:7px; height:7px; border-radius:50%; flex-shrink:0; }
+.stbl .tc .nm { font-weight:600; color:#222; }
+.stbl tr.hl td { background:#f0ebff; }
+
+/* ── SCORE HEADER ── */
+.score-header { background:#fff; border-radius:8px; overflow:hidden; margin-bottom:10px; }
+
+/* live banner */
+.live-banner {
+  background:linear-gradient(90deg,#c8102e,#a00020);
+  padding:5px 14px; display:flex; align-items:center; gap:8px;
+  font-size:11px; font-weight:700; color:#fff; letter-spacing:0.3px;
+}
+.live-dot { width:7px; height:7px; border-radius:50%; background:#fff; animation:pulse-live 1s ease-in-out infinite; }
+.live-inning { font-weight:400; opacity:0.85; margin-left:4px; }
+.live-spacer { flex:1; }
+.live-count { font-size:12px; }
+.live-count span { margin:0 4px; opacity:0.7; font-size:10px; }
+
+.score-header-inner {
+  display:flex; align-items:center; padding:16px 20px 12px; gap:0;
+}
+.team-side { flex:1; display:flex; flex-direction:column; gap:3px; }
+.team-side.away { align-items:flex-start; }
+.team-side.home { align-items:flex-end; }
+.team-logo-lg { width:48px; height:48px; object-fit:contain; }
+.team-loc { font-size:11px; color:#888; }
+.team-nm { font-size:19px; font-weight:900; color:#1a1a1a; line-height:1.1; }
+.team-rec { font-size:11px; color:#aaa; }
+.score-center { text-align:center; padding:0 16px; min-width:130px; }
+.score-nums { display:flex; align-items:center; justify-content:center; gap:10px; font-size:44px; font-weight:900; line-height:1; }
+.score-nums .sep { font-size:28px; color:#ccc; font-weight:300; }
+.score-st { font-size:12px; color:#6001D2; font-weight:700; margin-top:4px; text-transform:uppercase; letter-spacing:0.5px; }
+.score-dt { font-size:11px; color:#888; margin-top:2px; }
+
+/* pitcher matchup */
+.pitcher-matchup {
+  display:flex; align-items:center; gap:0;
+  padding:10px 20px; border-top:1px solid #f5f5f5; background:#fafafa;
+}
+.pm-side { flex:1; display:flex; align-items:center; gap:10px; }
+.pm-side.right { flex-direction:row-reverse; }
+.pm-avatar {
+  width:36px; height:36px; border-radius:50%;
+  background:#e8e8e8; overflow:hidden; flex-shrink:0;
+  border:2px solid #fff; box-shadow:0 1px 4px rgba(0,0,0,0.12);
+}
+.pm-avatar img { width:100%; height:100%; object-fit:cover; }
+.pm-info { display:flex; flex-direction:column; gap:1px; }
+.pm-side.right .pm-info { align-items:flex-end; }
+.pm-role { font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:0.4px; color:#aaa; }
+.pm-name { font-size:12px; font-weight:700; color:#1a1a1a; }
+.pm-stat { font-size:11px; color:#888; }
+.pm-result { font-size:10px; font-weight:700; padding:1px 5px; border-radius:10px; }
+.pm-result.w { background:#e8f5e9; color:#2e7d32; }
+.pm-result.l { background:#ffebee; color:#c62828; }
+.pm-vs { font-size:11px; color:#ccc; font-weight:700; padding:0 12px; white-space:nowrap; }
+
+/* linescore */
+.linescore-wrap { border-top:1px solid #f0f0f0; overflow-x:auto; padding:0 14px 12px; -webkit-overflow-scrolling:touch; }
+.linescore { width:100%; border-collapse:collapse; font-size:11px; min-width:440px; }
+.linescore th { padding:6px 5px; text-align:center; color:#999; font-weight:600; border-bottom:1px solid #eee; font-size:11px; }
+.linescore th:first-child { text-align:left; min-width:60px; }
+.linescore td { padding:5px 5px; text-align:center; color:#333; border-bottom:1px solid #f5f5f5; font-size:11px; }
+.linescore td:first-child { text-align:left; font-weight:700; }
+.ls-team { display:flex; align-items:center; gap:5px; }
+.ls-team img { width:13px; height:13px; object-fit:contain; }
+.linescore .rc { font-weight:700; color:#1a1a1a; border-left:1px solid #eee; }
+.linescore .active-cell { background:#f0ebff; color:#6001D2; font-weight:700; border-radius:3px; }
+
+/* ── LIVE MODULE (MLB Gameday style) ── */
+@keyframes toast-slide {
+  from { opacity:0; transform:translateY(8px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+@keyframes pitch-fly {
+  0%   { stroke-dashoffset:180; }
+  100% { stroke-dashoffset:0;   }
+}
+@keyframes ring-expand {
+  0%   { r:9;  opacity:0.6; }
+  100% { r:22; opacity:0; }
+}
+
+/* pitcher bar */
+.pitcher-bar {
+  background:#0c1628; border-bottom:1px solid rgba(255,255,255,0.07);
+  padding:10px 16px; display:flex; align-items:center; gap:10px;
+}
+.pb-num { font-size:13px; font-weight:900; color:#6b7280; min-width:24px; }
+.pb-head { width:34px; height:34px; border-radius:50%; overflow:hidden; background:#1e2d44; flex-shrink:0; border:1.5px solid rgba(255,255,255,0.12); }
+.pb-head img { width:100%; height:100%; object-fit:cover; }
+.pb-info { min-width:0; }
+.pb-name { font-size:13px; font-weight:700; color:#f3f4f6; white-space:nowrap; }
+.pb-name span { font-size:11px; font-weight:500; color:#6b7280; margin-left:4px; }
+.pb-team { font-size:10px; color:#6b7280; }
+.pb-stats { display:flex; gap:0; margin-left:auto; }
+.pb-stat { display:flex; flex-direction:column; align-items:center; padding:0 10px; border-left:1px solid rgba(255,255,255,0.07); }
+.pb-stat .pv { font-size:14px; font-weight:700; color:#e5e7eb; line-height:1.2; }
+.pb-stat .pl { font-size:9px; color:#6b7280; text-transform:uppercase; }
+@media(max-width:500px) {
+  .pb-stat { padding:0 7px; }
+  .pb-stat .pv { font-size:13px; }
+}
+@media(max-width:380px) {
+  .pb-stats { display:none; }
+}
+
+/* field container */
+.field-container {
+  position:relative; width:100%;
+  padding-bottom:52%;
+  background:#0c1628; overflow:hidden;
+}
+.field-svg {
+  position:absolute; top:0; left:0;
+  width:100%; height:100%; display:block;
+}
+
+/* pitch toast */
+.pitch-toast {
+  position:absolute; bottom:0; left:0; right:0;
+  background:rgba(8,14,28,0.96);
+  border-top:1px solid rgba(255,255,255,0.08);
+  padding:10px 16px; display:flex; align-items:center; gap:12px;
+  animation:toast-slide 0.25s ease both;
+}
+.pt-num {
+  width:26px; height:26px; border-radius:50%; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center;
+  font-size:11px; font-weight:800; color:#fff;
+}
+.pt-result { font-size:14px; font-weight:700; color:#f3f4f6; }
+.pt-detail { font-size:12px; color:#9ca3af; }
+
+/* legend row */
+.field-legend {
+  background:#080e1c; border-top:1px solid rgba(255,255,255,0.05);
+  padding:7px 16px; display:flex; align-items:center; gap:14px;
+}
+.fl-item { display:flex; align-items:center; gap:5px; font-size:10px; color:#6b7280; }
+.fl-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+.fl-runners { margin-left:auto; font-size:10px; color:#fbbf24; font-weight:600; display:flex; align-items:center; gap:5px; }
+
+.live-module { background:#0c1628; border-radius:8px; overflow:hidden; margin-bottom:10px; }
+@media(max-width:500px) {
+  .pitcher-bar { gap:8px; }
+  .pb-head { width:28px; height:28px; }
+  .pb-name { font-size:12px; }
+}
+
+/* ── TABS ── */
+.tab-bar {
+  background:#fff; border-radius:8px; display:flex;
+  margin-bottom:10px; overflow-x:auto; scrollbar-width:none;
+  border-bottom:1px solid #eee;
+}
+.tab-bar::-webkit-scrollbar { display:none; }
+.tab-bar button {
+  border:none; background:none; color:#555; font-size:13px; font-weight:500;
+  padding:12px 18px; border-bottom:2px solid transparent;
+  white-space:nowrap; cursor:pointer; flex-shrink:0;
+}
+.tab-bar button.active { color:#6001D2; font-weight:700; border-bottom-color:#6001D2; }
+.tab-bar button:hover { color:#6001D2; }
+@media(max-width:400px) { .tab-bar button { padding:10px 12px; font-size:12px; } }
+
+.tab-panel { display:none; }
+.tab-panel.active { display:block; animation:fade-in-up 0.18s ease; }
+
+/* ── GAME SUMMARY CARD ── */
+.summary-grid {
+  display:grid; grid-template-columns:1fr 1fr; gap:0;
+  padding:12px 14px; border-bottom:1px solid #f0f0f0;
+}
+.summary-col { display:flex; flex-direction:column; gap:6px; }
+.summary-col + .summary-col { padding-left:14px; border-left:1px solid #f0f0f0; }
+.sum-col-head { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.4px; color:#aaa; margin-bottom:2px; display:flex; align-items:center; gap:5px; }
+.sum-col-head img { width:14px; height:14px; object-fit:contain; }
+.sum-player { display:flex; align-items:center; gap:8px; padding:3px 0; }
+.sum-avatar { width:28px; height:28px; border-radius:50%; background:#eee; overflow:hidden; flex-shrink:0; }
+.sum-avatar img { width:100%; height:100%; object-fit:cover; }
+.sum-info { flex:1; min-width:0; }
+.sum-name { font-size:12px; font-weight:700; color:#1a1a1a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.sum-line { font-size:11px; color:#888; }
+.sum-badge { font-size:10px; font-weight:700; padding:1px 6px; border-radius:10px; white-space:nowrap; }
+.sum-badge.w { background:#e8f5e9; color:#2e7d32; }
+.sum-badge.l { background:#ffebee; color:#c62828; }
+.sum-badge.sv { background:#e8f0ff; color:#1565c0; }
+@media(max-width:380px) {
+  .summary-grid { grid-template-columns:1fr; }
+  .summary-col + .summary-col { border-left:none; border-top:1px solid #f0f0f0; padding-left:0; padding-top:10px; margin-top:4px; }
+}
+
+/* ── WIN PROBABILITY ── */
+.winprob-wrap { padding:10px 14px 14px; }
+.winprob-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+.wp-label { font-size:11px; color:#888; }
+.wp-teams { display:flex; gap:12px; font-size:11px; }
+.wp-team { display:flex; align-items:center; gap:4px; font-weight:600; }
+.wp-dot { width:8px; height:8px; border-radius:50%; }
+.winprob-chart { position:relative; }
+.wp-svg { width:100%; display:block; }
+.wp-path {
+  stroke-dasharray:600; stroke-dashoffset:600;
+  animation:draw-line 1.8s cubic-bezier(0.4,0,0.2,1) 0.3s forwards;
+}
+.wp-inning-labels { display:flex; justify-content:space-between; padding:0 4px; margin-top:2px; }
+.wp-inning-labels span { font-size:9px; color:#bbb; }
+
+/* ── SCORING TIMELINE ── */
+.scoring-timeline { padding:12px 14px 14px; }
+.st-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+.st-title { font-size:11px; color:#888; }
+.st-teams { display:flex; gap:12px; font-size:11px; }
+.st-team { display:flex; align-items:center; gap:4px; font-weight:600; color:#555; }
+.st-dot { width:8px; height:8px; border-radius:50%; }
+
+.st-grid { display:flex; flex-direction:column; gap:6px; }
+.st-row { display:flex; align-items:center; gap:4px; }
+.st-team-label { width:28px; font-size:10px; font-weight:700; color:#555; flex-shrink:0; }
+.st-cells { display:flex; gap:3px; flex:1; }
+.st-cell {
+  flex:1; height:28px; border-radius:4px; display:flex; align-items:center;
+  justify-content:center; font-size:11px; font-weight:700;
+  background:#f5f5f5; color:#ccc; position:relative;
+}
+.st-cell.has-runs { color:#fff; }
+.st-cell.chc-run { background:#0E3386; }
+.st-cell.chc-run-2 { background:#1a4db5; }
+.st-cell.chc-run-3 { background:#0a2560; }
+.st-cell.cin-run { background:#C6011F; }
+.st-cell.cin-run-2 { background:#e0052a; }
+.st-cell.cin-run-3 { background:#9a0018; }
+.st-inning-nums { display:flex; gap:3px; padding-left:32px; }
+.st-inning-num { flex:1; text-align:center; font-size:9px; color:#bbb; font-weight:600; }
+
+/* ── TEAM COMPARISON ── */
+.cmp-section-head {
+  padding:8px 14px 4px; font-size:10px; font-weight:700; color:#888;
+  text-transform:uppercase; letter-spacing:0.5px;
+  background:#fafafa; border-top:1px solid #eee; border-bottom:1px solid #eee;
+}
+.cmp-rows { padding:4px 0; }
+.cmp-row {
+  display:flex; align-items:center; gap:0;
+  padding:6px 14px; border-bottom:1px solid #f8f8f8;
+}
+.cmp-row:last-child { border-bottom:none; }
+.cmp-val-l { width:52px; text-align:right; font-size:13px; font-weight:700; color:#1a1a1a; padding-right:10px; }
+.cmp-val-l.lead { color:#0E3386; }
+.cmp-middle { flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; }
+.cmp-lbl { font-size:10px; color:#aaa; text-transform:uppercase; letter-spacing:0.3px; }
+.cmp-bar-track { width:100%; height:5px; background:#f0f0f0; border-radius:3px; overflow:hidden; display:flex; }
+.cmp-bar-l { height:100%; border-radius:3px 0 0 3px; transition:width 0.6s ease; }
+.cmp-bar-r { height:100%; border-radius:0 3px 3px 0; margin-left:auto; transition:width 0.6s ease; }
+.cmp-val-r { width:52px; text-align:left; font-size:13px; font-weight:700; color:#1a1a1a; padding-left:10px; }
+.cmp-val-r.lead { color:#C6011F; }
+
+/* ── SEASON SERIES ── */
+.matchup-row { display:flex; align-items:center; gap:8px; padding:8px 14px; border-bottom:1px solid #f5f5f5; font-size:11px; }
+.matchup-row:last-child { border-bottom:none; }
+.mu-date { color:#aaa; min-width:52px; }
+.mu-teams { flex:1; font-weight:600; color:#333; }
+.mu-score { font-weight:700; color:#1a1a1a; }
+.mu-badge { font-size:10px; font-weight:700; padding:2px 6px; border-radius:10px; margin-left:4px; }
+.mu-badge.chc { background:#e8eeff; color:#0E3386; }
+.mu-badge.cin { background:#ffebee; color:#C6011F; }
+
+/* ── RECENT GAMES ── */
+.recent-grid { display:grid; grid-template-columns:1fr 1fr; border-top:1px solid #f0f0f0; }
+.recent-col { padding:10px 14px; }
+.recent-col + .recent-col { border-left:1px solid #f0f0f0; }
+.rc-head { font-size:11px; font-weight:700; color:#333; margin-bottom:8px; display:flex; align-items:center; gap:5px; }
+.rc-head img { width:14px; height:14px; object-fit:contain; }
+.rg { display:flex; align-items:center; gap:6px; padding:4px 0; border-bottom:1px solid #f8f8f8; font-size:11px; }
+.rg:last-child { border-bottom:none; }
+.rg-r { width:15px; height:15px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:9px; font-weight:800; flex-shrink:0; }
+.rg-r.w { background:#e8f5e9; color:#2e7d32; }
+.rg-r.l { background:#ffebee; color:#c62828; }
+.rg-opp { flex:1; color:#555; }
+.rg-score { font-weight:600; color:#222; white-space:nowrap; }
+@media(max-width:400px) {
+  .recent-grid { grid-template-columns:1fr; }
+  .recent-col + .recent-col { border-left:none; border-top:1px solid #f0f0f0; }
+}
+
+/* ── STATS TAB ── */
+.team-toggle {
+  display:flex; background:#f5f5f5; border-radius:6px;
+  padding:3px; margin:10px 14px; gap:2px;
+}
+.team-toggle button {
+  flex:1; border:none; background:none; padding:6px 8px;
+  border-radius:4px; font-size:11px; font-weight:600; color:#888;
+  cursor:pointer; display:flex; align-items:center; gap:5px; justify-content:center;
+}
+.team-toggle button.active { background:#fff; color:#1a1a1a; box-shadow:0 1px 3px rgba(0,0,0,0.12); }
+.t-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+.stat-section-title { padding:10px 14px 6px; font-size:12px; font-weight:700; color:#333; }
+.stat-table { width:100%; border-collapse:collapse; font-size:11px; }
+.stat-table th { padding:5px 8px; text-align:right; color:#999; font-weight:600; font-size:10px; text-transform:uppercase; background:#fafafa; border-bottom:1px solid #eee; }
+.stat-table th:first-child { text-align:left; }
+.stat-table td { padding:6px 8px; text-align:right; color:#444; border-bottom:1px solid #f5f5f5; }
+.stat-table td:first-child { text-align:left; }
+.stat-table tr:last-child td { border-bottom:none; }
+.pname { font-weight:600; color:#1a1a1a; }
+.pos { color:#aaa; font-size:10px; margin-left:3px; }
+.hi { color:#6001D2; font-weight:700; }
+.stat-table tr:hover td { background:#fafafa; }
+.vs-div { text-align:center; padding:8px 0 2px; font-size:10px; color:#bbb; text-transform:uppercase; letter-spacing:0.5px; border-top:1px solid #f0f0f0; margin-top:4px; }
+
+/* ── PLAYS TAB ── */
+.plays-filter { display:flex; gap:6px; padding:10px 14px; border-bottom:1px solid #f0f0f0; }
+.plays-filter button { border:1px solid #ddd; background:#fff; border-radius:20px; padding:5px 14px; font-size:12px; font-weight:500; color:#555; cursor:pointer; }
+.plays-filter button.active { background:#6001D2; border-color:#6001D2; color:#fff; font-weight:600; }
+.inning-block { border-bottom:1px solid #f0f0f0; }
+.inning-block:last-child { border-bottom:none; }
+.inning-header { display:flex; align-items:center; gap:10px; padding:9px 14px; cursor:pointer; user-select:none; background:#fafafa; }
+.inning-header:hover { background:#f5f5f5; }
+.inn-label { font-size:12px; font-weight:700; color:#333; flex:1; }
+.inn-summary { font-size:11px; color:#888; display:flex; gap:8px; }
+.inn-toggle { font-size:10px; color:#bbb; transition:transform 0.15s; }
+.inning-block.open .inn-toggle { transform:rotate(180deg); }
+.inning-plays { display:none; }
+.inning-block.open .inning-plays { display:block; }
+.play-item { display:flex; align-items:flex-start; gap:8px; padding:8px 14px; border-bottom:1px solid #f8f8f8; }
+.play-item:last-child { border-bottom:none; }
+.play-item.scoring { background:#fffbf0; }
+.play-badge { font-size:9px; font-weight:800; padding:2px 5px; border-radius:3px; flex-shrink:0; margin-top:1px; min-width:26px; text-align:center; }
+.play-badge.chc { background:#0E3386; color:#fff; }
+.play-badge.cin { background:#C6011F; color:#fff; }
+.play-desc { flex:1; font-size:12px; color:#333; line-height:1.4; }
+.play-desc .slabel { font-size:10px; font-weight:700; color:#b8860b; background:#fff8dc; padding:1px 5px; border-radius:3px; margin-right:4px; }
+.play-score { font-size:11px; font-weight:700; color:#888; white-space:nowrap; flex-shrink:0; margin-top:2px; }
+
+/* ── RIGHT COL ── */
+.detail-row { display:flex; align-items:flex-start; gap:8px; padding:8px 14px; border-bottom:1px solid #f5f5f5; font-size:12px; }
+.detail-row:last-child { border-bottom:none; }
+.detail-icon { color:#aaa; font-size:14px; flex-shrink:0; margin-top:1px; }
+.detail-text { color:#444; line-height:1.4; }
+.detail-text strong { color:#222; font-weight:600; }
+.ad-unit-right {
+  background:linear-gradient(160deg,#0a0a1a,#1a1a3a); border-radius:8px;
+  height:210px; display:flex; flex-direction:column; align-items:center;
+  justify-content:center; color:#fff; text-align:center; margin-bottom:10px;
+}
+.ad-unit-right .ad-tag { font-size:19px; font-weight:900; line-height:1.2; }
+.ad-unit-right .ad-sub { font-size:10px; color:#aaa; margin-top:6px; }
+.ad-unit-right .ad-btn { margin-top:14px; background:#fff; color:#1a1a1a; border:none; border-radius:20px; padding:7px 20px; font-size:11px; font-weight:700; cursor:pointer; }
+.stabs { display:flex; padding:6px 14px 0; border-bottom:1px solid #eee; }
+.stabs button { flex:1; border:none; background:none; font-size:11px; font-weight:500; color:#888; border-bottom:2px solid transparent; padding:5px 0; margin-bottom:-1px; cursor:pointer; }
+.stabs button.active { font-weight:700; color:#6001D2; border-bottom-color:#6001D2; }
+
+/* ── SCORE HEADER RESPONSIVE ── */
+@media(max-width:480px) {
+  .score-header-inner { padding:12px 14px 10px; }
+  .score-nums { font-size:36px; gap:8px; }
+  .score-center { padding:0 10px; min-width:110px; }
+  .team-logo-lg { width:38px; height:38px; }
+  .team-nm { font-size:16px; }
+  .team-loc { display:none; }
+  .pitcher-matchup { padding:8px 14px; gap:8px; }
+  .pm-avatar { width:28px; height:28px; }
+  .pm-name { font-size:11px; }
+  .pm-stat { font-size:10px; }
+  .pm-vs { padding:0 6px; }
+}
+@media(max-width:360px) {
+  .score-nums { font-size:30px; }
+  .score-center { min-width:90px; padding:0 8px; }
+  .team-nm { font-size:14px; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="top-nav">
+  <div class="nav-logo">yahoo<span>!</span>sports</div>
+  <div class="nav-search">Search the web</div>
+  <div class="nav-links">
+    <a href="#">News</a><a href="#">Finance</a>
+    <a href="#" class="active">Sports</a><a href="#">More ▾</a>
+  </div>
+</nav>
+
+<!-- SUB NAV -->
+<div class="sub-nav">
+  <a href="#">MLB ▾</a><a href="#">News</a><a href="#">Free Agency</a>
+  <a href="#">Standings</a><a href="#">Stats</a>
+  <a href="#" class="active">Teams</a><a href="#">Players</a>
+  <a href="#">Odds</a><a href="#">Fantasy Baseball ▾</a>
+  <a href="#">Yahoo Fantasy ★</a><a href="#">Watch ▾</a>
+</div>
+
+<!-- SCOREBOARD STRIP -->
+<div class="scoreboard-strip">
+  <div class="score-chip active">
+    <div class="teams"><div class="tr"><span class="ab">CHC</span><span class="sc">11</span></div><div class="tr"><span class="ab">CIN</span><span class="sc">8</span></div></div>
+    <div class="chip-st">FINAL</div>
+  </div>
+  <div class="score-chip">
+    <div class="chip-live-dot"></div>
+    <div class="teams"><div class="tr"><span class="ab">NYY</span><span class="sc">3</span></div><div class="tr"><span class="ab">BOS</span><span class="sc">5</span></div></div>
+    <div class="chip-st">BOT 7</div>
+  </div>
+  <div class="score-chip">
+    <div class="chip-live-dot"></div>
+    <div class="teams"><div class="tr"><span class="ab">HOU</span><span class="sc">4</span></div><div class="tr"><span class="ab">OAK</span><span class="sc">2</span></div></div>
+    <div class="chip-st">TOP 9</div>
+  </div>
+  <div class="score-chip">
+    <div class="teams"><div class="tr"><span class="ab">STL</span><span class="sc">6</span></div><div class="tr"><span class="ab">MIL</span><span class="sc">3</span></div></div>
+    <div class="chip-st">FINAL</div>
+  </div>
+  <div class="score-chip">
+    <div class="teams"><div class="tr"><span class="ab">MIN</span><span class="sc">2</span></div><div class="tr"><span class="ab">CWS</span><span class="sc">4</span></div></div>
+    <div class="chip-st">FINAL</div>
+  </div>
+  <div class="score-chip">
+    <div class="teams"><div class="tr"><span class="ab">LAD</span><span class="sc">—</span></div><div class="tr"><span class="ab">SF</span><span class="sc">—</span></div></div>
+    <div class="chip-st">7:10 PM</div>
+  </div>
+  <div class="score-chip">
+    <div class="teams"><div class="tr"><span class="ab">TOR</span><span class="sc">—</span></div><div class="tr"><span class="ab">TB</span><span class="sc">—</span></div></div>
+    <div class="chip-st">3:05 PM</div>
+  </div>
+</div>
+
+<!-- GAMES STRIP (mid/mobile) -->
+<div class="games-strip">
+  <div class="gs-chip active">
+    <div class="gs-team"><img src="https://a.espncdn.com/i/teamlogos/mlb/500/chc.png">Cubs<span class="gs-score">11</span></div>
+    <div class="gs-team"><img src="https://a.espncdn.com/i/teamlogos/mlb/500/cin.png">Reds<span class="gs-score">8</span></div>
+    <div class="gs-stat">Final</div>
+  </div>
+  <div class="gs-chip">
+    <div class="gs-team"><img src="https://a.espncdn.com/i/teamlogos/mlb/500/nyy.png">Yankees<span class="gs-score">3</span></div>
+    <div class="gs-team"><img src="https://a.espncdn.com/i/teamlogos/mlb/500/bos.png">Red Sox<span class="gs-score">5</span></div>
+    <div class="gs-stat live">● Bot 7th</div>
+  </div>
+  <div class="gs-chip">
+    <div class="gs-team"><img src="https://a.espncdn.com/i/teamlogos/mlb/500/hou.png">Astros<span class="gs-score">4</span></div>
+    <div class="gs-team"><img src="https://a.espncdn.com/i/teamlogos/mlb/500/oak.png">Athletics<span class="gs-score">2</span></div>
+    <div class="gs-stat live">● Top 9th</div>
+  </div>
+  <div class="gs-chip">
+    <div class="gs-team"><img src="https://a.espncdn.com/i/teamlogos/mlb/500/stl.png">Cardinals<span class="gs-score">6</span></div>
+    <div class="gs-team"><img src="https://a.espncdn.com/i/teamlogos/mlb/500/mil.png">Brewers<span class="gs-score">3</span></div>
+    <div class="gs-stat">Final</div>
+  </div>
+  <div class="gs-chip">
+    <div class="gs-team"><img src="https://a.espncdn.com/i/teamlogos/mlb/500/lad.png">Dodgers<span class="gs-score">—</span></div>
+    <div class="gs-team"><img src="https://a.espncdn.com/i/teamlogos/mlb/500/sf.png">Giants<span class="gs-score">—</span></div>
+    <div class="gs-stat">7:10 PM ET</div>
+  </div>
+  <div class="gs-chip">
+    <div class="gs-team"><img src="https://a.espncdn.com/i/teamlogos/mlb/500/tor.png">Blue Jays<span class="gs-score">—</span></div>
+    <div class="gs-team"><img src="https://a.espncdn.com/i/teamlogos/mlb/500/tb.png">Rays<span class="gs-score">—</span></div>
+    <div class="gs-stat">3:05 PM ET</div>
+  </div>
+</div>
+
+<!-- AD BANNER -->
+<div class="ad-banner">NIKE FREE RN FAMILY 2017<span>Run any way you want.</span></div>
+
+<!-- 3-COLUMN BODY -->
+<div class="page-body">
+
+  <!-- LEFT COL -->
+  <aside class="left-col">
+    <div class="card">
+      <div class="card-header">Today's Games — MLB</div>
+      <div class="game-item active">
+        <div class="gi-row"><div class="gi-logo"><img src="https://a.espncdn.com/i/teamlogos/mlb/500/chc.png"></div><span class="gi-name">Cubs</span><span class="gi-score w">11</span></div>
+        <div class="gi-row"><div class="gi-logo"><img src="https://a.espncdn.com/i/teamlogos/mlb/500/cin.png"></div><span class="gi-name">Reds</span><span class="gi-score">8</span></div>
+        <div class="gi-status">Final</div>
+      </div>
+      <div class="game-item">
+        <div class="gi-row"><div class="gi-logo"><img src="https://a.espncdn.com/i/teamlogos/mlb/500/nyy.png"></div><span class="gi-name">Yankees</span><span class="gi-score">3</span></div>
+        <div class="gi-row"><div class="gi-logo"><img src="https://a.espncdn.com/i/teamlogos/mlb/500/bos.png"></div><span class="gi-name">Red Sox</span><span class="gi-score w">5</span></div>
+        <div class="gi-status live">● Bot 7th</div>
+      </div>
+      <div class="game-item">
+        <div class="gi-row"><div class="gi-logo"><img src="https://a.espncdn.com/i/teamlogos/mlb/500/hou.png"></div><span class="gi-name">Astros</span><span class="gi-score w">4</span></div>
+        <div class="gi-row"><div class="gi-logo"><img src="https://a.espncdn.com/i/teamlogos/mlb/500/oak.png"></div><span class="gi-name">Athletics</span><span class="gi-score">2</span></div>
+        <div class="gi-status live">● Top 9th</div>
+      </div>
+      <div class="game-item">
+        <div class="gi-row"><div class="gi-logo"><img src="https://a.espncdn.com/i/teamlogos/mlb/500/stl.png"></div><span class="gi-name">Cardinals</span><span class="gi-score w">6</span></div>
+        <div class="gi-row"><div class="gi-logo"><img src="https://a.espncdn.com/i/teamlogos/mlb/500/mil.png"></div><span class="gi-name">Brewers</span><span class="gi-score">3</span></div>
+        <div class="gi-status">Final</div>
+      </div>
+      <div class="game-item">
+        <div class="gi-row"><div class="gi-logo"><img src="https://a.espncdn.com/i/teamlogos/mlb/500/lad.png"></div><span class="gi-name">Dodgers</span><span class="gi-score">—</span></div>
+        <div class="gi-row"><div class="gi-logo"><img src="https://a.espncdn.com/i/teamlogos/mlb/500/sf.png"></div><span class="gi-name">Giants</span><span class="gi-score">—</span></div>
+        <div class="gi-status">7:10 PM ET</div>
+      </div>
+      <div class="game-item">
+        <div class="gi-row"><div class="gi-logo"><img src="https://a.espncdn.com/i/teamlogos/mlb/500/atl.png"></div><span class="gi-name">Braves</span><span class="gi-score">—</span></div>
+        <div class="gi-row"><div class="gi-logo"><img src="https://a.espncdn.com/i/teamlogos/mlb/500/mia.png"></div><span class="gi-name">Marlins</span><span class="gi-score">—</span></div>
+        <div class="gi-status">1:10 PM ET</div>
+      </div>
+      <div class="game-item">
+        <div class="gi-row"><div class="gi-logo"><img src="https://a.espncdn.com/i/teamlogos/mlb/500/tor.png"></div><span class="gi-name">Blue Jays</span><span class="gi-score">—</span></div>
+        <div class="gi-row"><div class="gi-logo"><img src="https://a.espncdn.com/i/teamlogos/mlb/500/tb.png"></div><span class="gi-name">Rays</span><span class="gi-score">—</span></div>
+        <div class="gi-status">3:05 PM ET</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">NL Central</div>
+      <table class="stbl">
+        <thead><tr><th>Team</th><th>W</th><th>L</th><th>PCT</th><th>GB</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td><div class="tc"><div class="dot" style="background:#0E3386"></div><span class="nm">CHC</span></div></td><td>89</td><td>73</td><td>.549</td><td>—</td></tr>
+          <tr><td><div class="tc"><div class="dot" style="background:#C6011F"></div><span class="nm">STL</span></div></td><td>86</td><td>76</td><td>.531</td><td>3.0</td></tr>
+          <tr><td><div class="tc"><div class="dot" style="background:#FFC52F"></div><span class="nm">MIL</span></div></td><td>83</td><td>79</td><td>.512</td><td>6.0</td></tr>
+          <tr class="hl"><td><div class="tc"><div class="dot" style="background:#C6011F"></div><span class="nm">CIN</span></div></td><td>68</td><td>94</td><td>.420</td><td>21.0</td></tr>
+          <tr><td><div class="tc"><div class="dot" style="background:#231F20"></div><span class="nm">PIT</span></div></td><td>63</td><td>99</td><td>.389</td><td>26.0</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </aside>
+
+  <!-- CENTER COL -->
+  <main class="center-col">
+
+    <!-- Score Header -->
+    <div class="score-header">
+
+      <!-- live banner -->
+      <div class="live-banner">
+        <div class="live-dot"></div>
+        LIVE
+        <span class="live-inning">· Top 8th · 1 Out</span>
+        <div class="live-spacer"></div>
+        <span style="font-size:10px;font-weight:400;color:rgba(255,255,255,0.6)">Runners on 1st &amp; 3rd</span>
+      </div>
+
+      <div class="score-header-inner">
+        <div class="team-side away">
+          <img class="team-logo-lg" src="https://a.espncdn.com/i/teamlogos/mlb/500/chc.png" alt="CHC">
+          <div class="team-loc">Chicago</div>
+          <div class="team-nm">Cubs</div>
+          <div class="team-rec">89–73 · Away</div>
+        </div>
+        <div class="score-center">
+          <div class="score-nums"><span>9</span><span class="sep">·</span><span>8</span></div>
+          <div class="score-st" style="color:#ef4444">● Live · Top 8th</div>
+          <div class="score-dt">Fri Jun 19, 2025</div>
+        </div>
+        <div class="team-side home">
+          <img class="team-logo-lg" src="https://a.espncdn.com/i/teamlogos/mlb/500/cin.png" alt="CIN">
+          <div class="team-loc">Cincinnati</div>
+          <div class="team-nm">Reds</div>
+          <div class="team-rec">68–94 · Home</div>
+        </div>
+      </div>
+
+      <!-- Pitcher matchup -->
+      <div class="pitcher-matchup">
+        <div class="pm-side">
+          <div class="pm-avatar"><img src="https://a.espncdn.com/i/headshots/mlb/players/full/31614.png" onerror="this.style.display='none'"></div>
+          <div class="pm-info">
+            <div class="pm-role">Pitching</div>
+            <div class="pm-name">H. Rondon <span class="pm-result sv" style="background:#e8f0ff;color:#1565c0">SV</span></div>
+            <div class="pm-stat">1.2 IP · 0 ER · 2 K</div>
+          </div>
+        </div>
+        <div class="pm-vs">VS</div>
+        <div class="pm-side right">
+          <div class="pm-avatar"><img src="https://a.espncdn.com/i/headshots/mlb/players/full/30212.png" onerror="this.style.display='none'"></div>
+          <div class="pm-info" style="align-items:flex-end">
+            <div class="pm-role">Pitching</div>
+            <div class="pm-name">M. Lorenzen <span class="pm-result l">2 ER</span></div>
+            <div class="pm-stat">2.0 IP · 3 H · 2 K</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Linescore -->
+      <div class="linescore-wrap">
+        <table class="linescore">
+          <thead>
+            <tr><th></th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th class="rc">R</th><th class="rc">H</th><th class="rc">E</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><div class="ls-team"><img src="https://a.espncdn.com/i/teamlogos/mlb/500/chc.png"> CHC</div></td>
+              <td>2</td><td>0</td><td>1</td><td>3</td><td>0</td><td>2</td><td>1</td><td class="active-cell">—</td><td>—</td>
+              <td class="rc">9</td><td class="rc">11</td><td class="rc">0</td>
+            </tr>
+            <tr>
+              <td><div class="ls-team"><img src="https://a.espncdn.com/i/teamlogos/mlb/500/cin.png"> CIN</div></td>
+              <td>0</td><td>1</td><td>0</td><td>2</td><td>3</td><td>0</td><td>2</td><td>—</td><td>—</td>
+              <td class="rc">8</td><td class="rc">10</td><td class="rc">1</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- placeholder: live module moved outside score-header below -->
+
+    </div><!-- /score-header -->
+
+    <!-- ── LIVE MODULE (MLB Gameday style) ── -->
+    <div class="live-module">
+
+      <!-- Pitcher bar -->
+      <div class="pitcher-bar">
+        <div class="pb-num">#22</div>
+        <div class="pb-head"><img src="https://a.espncdn.com/i/headshots/mlb/players/full/30212.png" onerror="this.style.display='none'"></div>
+        <div class="pb-info">
+          <div class="pb-name">M. Lorenzen <span>RHP · CIN</span></div>
+          <div class="pb-team">On the Mound</div>
+        </div>
+        <div class="pb-stats">
+          <div class="pb-stat"><div class="pv">71</div><div class="pl">P</div></div>
+          <div class="pb-stat"><div class="pv">2.0</div><div class="pl">IP</div></div>
+          <div class="pb-stat"><div class="pv">2</div><div class="pl">K</div></div>
+          <div class="pb-stat"><div class="pv">2</div><div class="pl">ER</div></div>
+          <div class="pb-stat"><div class="pv">1</div><div class="pl">BB</div></div>
+        </div>
+      </div>
+
+      <!-- Field (MLB Gameday catcher's-eye view) -->
+      <div class="field-container" id="field-container">
+
+        <svg class="field-svg" viewBox="0 0 560 310" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <!-- Daytime sky -->
+            <linearGradient id="skyG6" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#5a8fba"/>
+              <stop offset="55%" stop-color="#7aadcf"/>
+              <stop offset="100%" stop-color="#9ecae1"/>
+            </linearGradient>
+            <!-- Stadium haze / sunlight -->
+            <radialGradient id="sunG6" cx="50%" cy="0%" r="65%">
+              <stop offset="0%" stop-color="rgba(255,240,190,0.22)"/>
+              <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
+            </radialGradient>
+            <!-- Outfield grass -->
+            <linearGradient id="ofGrassG6" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#2a7a35"/>
+              <stop offset="100%" stop-color="#1e6128"/>
+            </linearGradient>
+            <!-- Infield grass (inner diamond) -->
+            <linearGradient id="ifGrassG6" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#236b2e"/>
+              <stop offset="100%" stop-color="#1a5424"/>
+            </linearGradient>
+            <!-- Dirt -->
+            <linearGradient id="dirtG6" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#b07a38"/>
+              <stop offset="100%" stop-color="#c8924a"/>
+            </linearGradient>
+            <!-- Blue pitch trail glow -->
+            <filter id="blueGlow" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="3" result="blur"/>
+              <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <!-- Subtle dot shadow -->
+            <filter id="dotShadow" x="-40%" y="-40%" width="180%" height="180%">
+              <feDropShadow dx="0" dy="0" stdDeviation="2" flood-color="rgba(0,0,0,0.6)"/>
+            </filter>
+          </defs>
+
+          <!-- ── BACKGROUND: sky ── -->
+          <rect x="0" y="0" width="560" height="310" fill="url(#skyG6)"/>
+          <rect x="0" y="0" width="560" height="310" fill="url(#sunG6)"/>
+
+          <!-- ── STADIUM: upper deck silhouette ── -->
+          <!-- Outer upper deck rim -->
+          <path d="M0,72 Q70,52 140,46 Q200,42 280,40 Q360,42 420,46 Q490,52 560,72 L560,85 Q490,65 420,59 Q360,55 280,53 Q200,55 140,59 Q70,65 0,85 Z" fill="#1c2e42" opacity="0.95"/>
+          <!-- Inner deck ledge / lower stands -->
+          <path d="M0,85 Q70,66 140,60 Q200,56 280,54 Q360,56 420,60 Q490,66 560,85 L560,100 Q490,82 420,76 Q360,72 280,70 Q200,72 140,76 Q70,82 0,100 Z" fill="#243648" opacity="0.9"/>
+          <!-- Bottom of stands / outfield wall cap -->
+          <rect x="0" y="98" width="560" height="6" fill="#1a2836" opacity="0.9"/>
+
+          <!-- Stadium light poles (subtle) -->
+          <rect x="50" y="40" width="4" height="48" fill="#2a3e52" opacity="0.7"/>
+          <rect x="510" y="40" width="4" height="48" fill="#2a3e52" opacity="0.7"/>
+          <ellipse cx="52" cy="38" rx="10" ry="5" fill="#334e66" opacity="0.7"/>
+          <ellipse cx="512" cy="38" rx="10" ry="5" fill="#334e66" opacity="0.7"/>
+
+          <!-- Score board / batter eye in center (background) -->
+          <rect x="236" y="50" width="88" height="44" rx="4" fill="#0d1a2a" opacity="0.85" stroke="#2a3e52" stroke-width="1"/>
+          <text x="280" y="63" text-anchor="middle" fill="#6b8aaa" font-size="7" font-weight="700" font-family="Arial" letter-spacing="1">BALL  STRIKE  OUT</text>
+          <text x="256" y="78" text-anchor="middle" fill="#22c55e" font-size="13" font-weight="900" font-family="Arial">2</text>
+          <text x="280" y="78" text-anchor="middle" fill="#ef4444" font-size="13" font-weight="900" font-family="Arial">1</text>
+          <text x="304" y="78" text-anchor="middle" fill="#f97316" font-size="13" font-weight="900" font-family="Arial">1</text>
+          <!-- Out pips -->
+          <circle cx="298" cy="83" r="3" fill="#f97316"/>
+          <circle cx="308" cy="83" r="3" fill="#374151"/>
+          <circle cx="318" cy="83" r="3" fill="#374151"/>
+
+          <!-- ── OUTFIELD: grass ── -->
+          <polygon points="0,104 560,104 560,180 0,180" fill="url(#ofGrassG6)"/>
+          <!-- Grass mowing stripes (alternating bands) -->
+          <rect x="0" y="104" width="560" height="19" fill="rgba(255,255,255,0.03)"/>
+          <rect x="0" y="142" width="560" height="19" fill="rgba(255,255,255,0.03)"/>
+
+          <!-- ── WARNING TRACK ── -->
+          <polygon points="0,178 560,178 560,190 0,190" fill="#7a5025" opacity="0.85"/>
+
+          <!-- ── INFIELD: main dirt ── -->
+          <polygon points="0,188 560,188 560,310 0,310" fill="url(#dirtG6)"/>
+
+          <!-- ── INFIELD GRASS DIAMOND ── -->
+          <polygon points="280,190 430,235 280,295 130,235" fill="url(#ifGrassG6)"/>
+          <!-- Diamond edge line -->
+          <polygon points="280,190 430,235 280,295 130,235" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+
+          <!-- ── FOUL LINES ── -->
+          <line x1="280" y1="295" x2="8" y2="148" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
+          <line x1="280" y1="295" x2="552" y2="148" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
+
+          <!-- ── PITCHER MOUND ── -->
+          <ellipse cx="280" cy="230" rx="20" ry="10" fill="#9a6e30"/>
+          <ellipse cx="280" cy="228" rx="12" ry="6" fill="#a87838"/>
+          <!-- Pitcher (small dark figure) -->
+          <ellipse cx="280" cy="221" rx="5" ry="6" fill="#0c1a2c"/>
+          <ellipse cx="280" cy="215" rx="4" ry="4" fill="#0c1a2c"/>
+
+          <!-- ── BASES ── -->
+          <!-- 2nd base (far, empty) -->
+          <rect x="272" y="146" width="14" height="14" rx="1.5" transform="rotate(45 279 153)" fill="#3a4a5a" stroke="#4a5a6a" stroke-width="1.2"/>
+          <!-- 3rd base (left, OCCUPIED amber) -->
+          <rect x="122" y="227" width="14" height="14" rx="1.5" transform="rotate(45 129 234)" fill="#fbbf24" stroke="#fde68a" stroke-width="1.5">
+            <animate attributeName="opacity" values="1;0.7;1" dur="1.6s" repeatCount="indefinite"/>
+          </rect>
+          <!-- 1st base (right, OCCUPIED amber) -->
+          <rect x="422" y="227" width="14" height="14" rx="1.5" transform="rotate(45 429 234)" fill="#fbbf24" stroke="#fde68a" stroke-width="1.5">
+            <animate attributeName="opacity" values="1;0.7;1" dur="1.6s" begin="0.2s" repeatCount="indefinite"/>
+          </rect>
+
+          <!-- ── HOME PLATE ── -->
+          <polygon points="280,291 268,281 270,268 290,268 292,281" fill="#e8e8e8"/>
+          <!-- Batter box (left-handed, right side from catcher) -->
+          <rect x="252" y="266" width="14" height="26" rx="1" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="1.2" stroke-dasharray="2,3"/>
+          <!-- Batter box (right-handed, left side) -->
+          <rect x="294" y="266" width="14" height="26" rx="1" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1.2" stroke-dasharray="2,3"/>
+
+          <!-- ── STRIKE ZONE ── -->
+          <!-- Zone outer glow (very subtle) -->
+          <rect x="237" y="156" width="88" height="112" rx="2" fill="rgba(100,160,255,0.04)" stroke="rgba(100,160,255,0.15)" stroke-width="3"/>
+          <!-- Zone fill -->
+          <rect x="238" y="157" width="86" height="110" rx="2" fill="rgba(0,0,0,0.55)" stroke="rgba(255,255,255,0.65)" stroke-width="1.8"/>
+          <!-- Zone 3×3 grid -->
+          <line x1="267" y1="157" x2="267" y2="267" stroke="rgba(255,255,255,0.22)" stroke-width="0.8"/>
+          <line x1="295" y1="157" x2="295" y2="267" stroke="rgba(255,255,255,0.22)" stroke-width="0.8"/>
+          <line x1="238" y1="194" x2="324" y2="194" stroke="rgba(255,255,255,0.22)" stroke-width="0.8"/>
+          <line x1="238" y1="231" x2="324" y2="231" stroke="rgba(255,255,255,0.22)" stroke-width="0.8"/>
+
+          <!-- ── BATTER SILHOUETTE (LH, right side of zone from catcher view) ── -->
+          <!-- Rear leg (right) -->
+          <path d="M402,277 L415,277 L420,200 L406,196 Z" fill="#0a1525"/>
+          <!-- Front leg (left) -->
+          <path d="M374,277 L387,277 L388,200 L372,200 Z" fill="#0c1a2e"/>
+          <!-- Cleats -->
+          <rect x="371" y="272" width="28" height="10" rx="4" fill="#060c1a"/>
+          <rect x="399" y="272" width="28" height="10" rx="4" fill="#060c1a"/>
+          <!-- Hips/waist -->
+          <ellipse cx="397" cy="200" rx="30" ry="11" fill="#0c1a2e"/>
+          <!-- Torso -->
+          <path d="M370,136 Q368,124 397,118 Q426,118 432,132 L434,200 L368,200 Z" fill="#0e1f38"/>
+          <!-- Jersey stripe detail -->
+          <rect x="368" y="153" width="66" height="4" rx="2" fill="rgba(255,255,255,0.1)"/>
+          <!-- Jersey number -->
+          <text x="400" y="177" text-anchor="middle" fill="rgba(255,255,255,0.25)" font-size="15" font-weight="900" font-family="Arial">44</text>
+          <!-- Front arm (toward zone/bat) -->
+          <path d="M370,138 Q354,132 336,130 Q328,130 325,136 L326,146 Q330,141 338,140 Q356,142 371,150 Z" fill="#0e1f38"/>
+          <!-- Back arm (up with bat) -->
+          <path d="M432,134 Q448,126 460,122 L462,132 Q450,136 434,146 Z" fill="#0c1a2e"/>
+          <!-- Hands gripping bat -->
+          <ellipse cx="326" cy="141" rx="8" ry="7" fill="#1a2e46"/>
+          <!-- BAT (angled upper-left toward zone — prominent) -->
+          <line x1="322" y1="137" x2="260" y2="60" stroke="#7a5520" stroke-width="5.5" stroke-linecap="round"/>
+          <!-- Bat knob -->
+          <ellipse cx="258" cy="58" rx="5" ry="8" transform="rotate(-38 258 58)" fill="#9a7030"/>
+          <!-- Helmet (large, dark navy) -->
+          <path d="M400,75 Q400,57 416,50 Q434,44 450,53 Q466,63 464,80 Q462,96 451,105 Q440,112 425,112 Q410,111 403,100 Q398,90 400,75 Z" fill="#060d1c"/>
+          <!-- Helmet dome highlight -->
+          <path d="M416,52 Q432,46 448,55 Q444,50 430,48 Q416,48 416,52 Z" fill="rgba(255,255,255,0.06)"/>
+          <!-- Helmet earflap -->
+          <path d="M401,88 Q393,100 395,118 Q397,126 404,124 Q401,112 404,100 Q406,90 412,84 Z" fill="#060d1c"/>
+          <!-- Helmet brim (left facing) -->
+          <path d="M402,83 Q387,83 381,76 Q380,68 387,67 Q396,72 404,74 Z" fill="#040a16"/>
+
+          <!-- ── PITCH TRAIL (blue vertical glow bar) ── -->
+          <!-- Glow layer -->
+          <line x1="281" y1="225" x2="281" y2="178" stroke="#3b82f6" stroke-width="8" opacity="0.2" stroke-linecap="round" filter="url(#blueGlow)">
+            <animate attributeName="stroke-dasharray" from="0 60" to="60 0" dur="0.35s" begin="0.85s" fill="freeze"/>
+            <animate attributeName="stroke-dasharray" values="0 60" dur="0.85s" fill="freeze"/>
+          </line>
+          <!-- Core line -->
+          <line x1="281" y1="225" x2="281" y2="178" stroke="#93c5fd" stroke-width="2.5" stroke-linecap="round" opacity="0" stroke-dasharray="50" stroke-dashoffset="50">
+            <animate attributeName="stroke-dashoffset" from="50" to="0" dur="0.35s" begin="0.85s" fill="freeze"/>
+            <animate attributeName="opacity" from="0" to="0.9" dur="0.1s" begin="0.85s" fill="freeze"/>
+          </line>
+
+          <!-- ── PITCH DOTS ── -->
+          <!-- P1: Ball — high outside, left of zone -->
+          <g id="dot1" class="pitch-dot" data-result="Ball" data-type="4-Seam FB" data-mph="93" style="cursor:pointer">
+            <circle cx="210" cy="148" r="0" fill="#22c55e" stroke="#16a34a" stroke-width="1.5" filter="url(#dotShadow)">
+              <animate attributeName="r" values="0;11;9" dur="0.3s" begin="0.1s" fill="freeze"/>
+            </circle>
+            <text x="210" y="152" text-anchor="middle" fill="white" font-size="8.5" font-weight="800" opacity="0">1
+              <animate attributeName="opacity" from="0" to="1" dur="0.1s" begin="0.38s" fill="freeze"/>
+            </text>
+          </g>
+
+          <!-- P2: Strike — center zone, low-middle -->
+          <g id="dot2" class="pitch-dot" data-result="Strike" data-type="Curveball" data-mph="79" style="cursor:pointer">
+            <circle cx="274" cy="242" r="0" fill="#ef4444" stroke="#dc2626" stroke-width="1.5" filter="url(#dotShadow)">
+              <animate attributeName="r" values="0;11;9" dur="0.3s" begin="0.3s" fill="freeze"/>
+            </circle>
+            <text x="274" y="246" text-anchor="middle" fill="white" font-size="8.5" font-weight="800" opacity="0">2
+              <animate attributeName="opacity" from="0" to="1" dur="0.1s" begin="0.58s" fill="freeze"/>
+            </text>
+          </g>
+
+          <!-- P3: Ball — low and away, outside zone -->
+          <g id="dot3" class="pitch-dot" data-result="Ball" data-type="Changeup" data-mph="86" style="cursor:pointer">
+            <circle cx="216" cy="272" r="0" fill="#22c55e" stroke="#16a34a" stroke-width="1.5" filter="url(#dotShadow)">
+              <animate attributeName="r" values="0;11;9" dur="0.3s" begin="0.5s" fill="freeze"/>
+            </circle>
+            <text x="216" y="276" text-anchor="middle" fill="white" font-size="8.5" font-weight="800" opacity="0">3
+              <animate attributeName="opacity" from="0" to="1" dur="0.1s" begin="0.78s" fill="freeze"/>
+            </text>
+          </g>
+
+          <!-- P4 ring pulse (live pitch) -->
+          <circle cx="281" cy="178" r="0" fill="none" stroke="#60a5fa" stroke-width="1.5" opacity="0">
+            <animate attributeName="r" values="9;22" dur="1.3s" begin="1.4s" repeatCount="indefinite"/>
+            <animate attributeName="opacity" values="0.7;0" dur="1.3s" begin="1.4s" repeatCount="indefinite"/>
+          </circle>
+
+          <!-- P4: In Flight — upper zone -->
+          <g id="dot4" class="pitch-dot" data-result="In Flight" data-type="4-Seam FB" data-mph="94" style="cursor:pointer">
+            <circle cx="281" cy="178" r="0" fill="#3b82f6" stroke="#93c5fd" stroke-width="2" filter="url(#dotShadow)">
+              <animate attributeName="r" values="0;12;9" dur="0.35s" begin="0.9s" fill="freeze"/>
+            </circle>
+            <text x="281" y="182" text-anchor="middle" fill="white" font-size="8.5" font-weight="800" opacity="0">4
+              <animate attributeName="opacity" from="0" to="1" dur="0.12s" begin="1.2s" fill="freeze"/>
+            </text>
+          </g>
+
+        </svg>
+
+        <!-- Pitch toast -->
+        <div class="pitch-toast" id="pitch-toast">
+          <div class="pt-num" id="toast-num" style="background:#3b82f6">4</div>
+          <div>
+            <div class="pt-result" id="toast-result">In Flight</div>
+            <div class="pt-detail" id="toast-detail">4-Seam FB · 94 mph</div>
+          </div>
+        </div>
+
+      </div><!-- /field-container -->
+
+      <!-- Legend row -->
+      <div class="field-legend">
+        <div class="fl-item"><div class="fl-dot" style="background:#22c55e"></div>Ball</div>
+        <div class="fl-item"><div class="fl-dot" style="background:#ef4444"></div>Strike</div>
+        <div class="fl-item"><div class="fl-dot" style="background:#f59e0b"></div>Foul</div>
+        <div class="fl-item"><div class="fl-dot" style="background:#3b82f6"></div>In Flight</div>
+        <div class="fl-runners">
+          <svg width="14" height="14" viewBox="0 0 14 14">
+            <rect x="3" y="3" width="7" height="7" rx="1" transform="rotate(45 7 7)" fill="#fbbf24"/>
+          </svg>
+          Runners on 1st &amp; 3rd
+        </div>
+      </div>
+
+    </div><!-- /live-module -->
+
+    <!-- Tab Bar -->
+    <div class="tab-bar" id="tab-bar">
+      <button class="active" data-tab="game">Game</button>
+      <button data-tab="stats">Stats</button>
+      <button data-tab="plays">Plays</button>
+      <button data-tab="odds">Odds</button>
+      <button data-tab="news">News</button>
+    </div>
+
+    <!-- ── GAME TAB ── -->
+    <div class="tab-panel active" id="panel-game">
+
+      <!-- Game Summary -->
+      <div class="card">
+        <div class="card-header">Game Summary</div>
+        <div class="summary-grid">
+          <div class="summary-col">
+            <div class="sum-col-head"><img src="https://a.espncdn.com/i/teamlogos/mlb/500/chc.png"> Cubs</div>
+            <div class="sum-player">
+              <div class="sum-avatar"><img src="https://a.espncdn.com/i/headshots/mlb/players/full/31614.png" onerror="this.style.display='none'"></div>
+              <div class="sum-info">
+                <div class="sum-name">J. Arrieta <span class="sum-badge w">W</span></div>
+                <div class="sum-line">6.2 IP · 5 ER · 7 K · 3.44 ERA</div>
+              </div>
+            </div>
+            <div class="sum-player">
+              <div class="sum-avatar"><img src="https://a.espncdn.com/i/headshots/mlb/players/full/28963.png" onerror="this.style.display='none'"></div>
+              <div class="sum-info">
+                <div class="sum-name">A. Rizzo</div>
+                <div class="sum-line">3-for-4 · 3 RBI · 2 R · HR</div>
+              </div>
+            </div>
+            <div class="sum-player">
+              <div class="sum-avatar"><img src="https://a.espncdn.com/i/headshots/mlb/players/full/31614.png" onerror="this.style.display='none'"></div>
+              <div class="sum-info">
+                <div class="sum-name">H. Rondon <span class="sum-badge sv" style="background:#e8f0ff;color:#1565c0">SV 28</span></div>
+                <div class="sum-line">1.2 IP · 1 ER · 2 K · 2.98 ERA</div>
+              </div>
+            </div>
+          </div>
+          <div class="summary-col">
+            <div class="sum-col-head"><img src="https://a.espncdn.com/i/teamlogos/mlb/500/cin.png"> Reds</div>
+            <div class="sum-player">
+              <div class="sum-avatar"><img src="https://a.espncdn.com/i/headshots/mlb/players/full/28963.png" onerror="this.style.display='none'"></div>
+              <div class="sum-info">
+                <div class="sum-name">B. Finnegan <span class="sum-badge l">L</span></div>
+                <div class="sum-line">3.1 IP · 6 ER · 3 K · 5.30 ERA</div>
+              </div>
+            </div>
+            <div class="sum-player">
+              <div class="sum-avatar"><img src="https://a.espncdn.com/i/headshots/mlb/players/full/29568.png" onerror="this.style.display='none'"></div>
+              <div class="sum-info">
+                <div class="sum-name">J. Votto</div>
+                <div class="sum-line">3-for-4 · 3 RBI · 2 R</div>
+              </div>
+            </div>
+            <div class="sum-player">
+              <div class="sum-avatar"><img src="https://a.espncdn.com/i/headshots/mlb/players/full/30515.png" onerror="this.style.display='none'"></div>
+              <div class="sum-info">
+                <div class="sum-name">A. Duvall</div>
+                <div class="sum-line">1-for-4 · 2 RBI · HR</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Win Probability -->
+        <div style="border-top:1px solid #f0f0f0">
+          <div class="winprob-wrap">
+            <div class="winprob-header">
+              <div class="wp-label">Win Probability</div>
+              <div class="wp-teams">
+                <div class="wp-team"><div class="wp-dot" style="background:#0E3386"></div> CHC</div>
+                <div class="wp-team"><div class="wp-dot" style="background:#C6011F"></div> CIN</div>
+              </div>
+            </div>
+            <div class="winprob-chart">
+              <svg class="wp-svg" viewBox="0 0 320 80" preserveAspectRatio="none">
+                <!-- bg fill -->
+                <defs>
+                  <linearGradient id="chcFill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#0E3386" stop-opacity="0.15"/>
+                    <stop offset="100%" stop-color="#0E3386" stop-opacity="0.03"/>
+                  </linearGradient>
+                </defs>
+                <!-- 50% line -->
+                <line x1="0" y1="40" x2="320" y2="40" stroke="#eee" stroke-width="1" stroke-dasharray="4,3"/>
+                <!-- inning dividers -->
+                <line x1="35" y1="0" x2="35" y2="80" stroke="#f5f5f5" stroke-width="1"/>
+                <line x1="71" y1="0" x2="71" y2="80" stroke="#f5f5f5" stroke-width="1"/>
+                <line x1="107" y1="0" x2="107" y2="80" stroke="#f5f5f5" stroke-width="1"/>
+                <line x1="143" y1="0" x2="143" y2="80" stroke="#f5f5f5" stroke-width="1"/>
+                <line x1="179" y1="0" x2="179" y2="80" stroke="#f5f5f5" stroke-width="1"/>
+                <line x1="215" y1="0" x2="215" y2="80" stroke="#f5f5f5" stroke-width="1"/>
+                <line x1="251" y1="0" x2="251" y2="80" stroke="#f5f5f5" stroke-width="1"/>
+                <line x1="287" y1="0" x2="287" y2="80" stroke="#f5f5f5" stroke-width="1"/>
+                <!-- fill under curve -->
+                <path d="M0,40 L0,28 L35,30 L71,32 L107,24 L143,16 L179,40 L215,24 L251,34 L287,8 L320,4 L320,80 L0,80 Z" fill="url(#chcFill)"/>
+                <!-- CHC win prob line -->
+                <!-- Start 50%, after inn1 CHC leads 2-0 → ~65%, inn2 2-1→62%, inn3 3-1→72%, inn4 6-3→80%, inn5 6-6→50%, inn6 8-6→72%, inn7 9-8→58%, inn8(live) at ~70% -->
+                <path class="wp-path" d="M0,40 L35,28 L71,30 L107,22 L143,16 L179,40 L215,22 L251,34 L320,8"
+                  fill="none" stroke="#0E3386" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <!-- data points -->
+                <circle cx="35" cy="28" r="3" fill="#0E3386"/>
+                <circle cx="71" cy="30" r="3" fill="#0E3386"/>
+                <circle cx="107" cy="22" r="3" fill="#0E3386"/>
+                <circle cx="143" cy="16" r="3" fill="#0E3386"/>
+                <circle cx="179" cy="40" r="3" fill="#888"/>
+                <circle cx="215" cy="22" r="3" fill="#0E3386"/>
+                <circle cx="251" cy="34" r="3" fill="#0E3386"/>
+                <circle cx="320" cy="8" r="3.5" fill="#0E3386"/>
+                <!-- live marker -->
+                <circle cx="320" cy="8" r="7" fill="none" stroke="#0E3386" stroke-width="1.5" opacity="0.4"/>
+              </svg>
+            </div>
+            <div class="wp-inning-nums">
+              <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scoring Timeline -->
+        <div style="border-top:1px solid #f0f0f0">
+          <div class="scoring-timeline">
+            <div class="st-header">
+              <div class="st-title">Scoring by Inning</div>
+              <div class="st-teams">
+                <div class="st-team"><div class="st-dot" style="background:#0E3386"></div> CHC</div>
+                <div class="st-team"><div class="st-dot" style="background:#C6011F"></div> CIN</div>
+              </div>
+            </div>
+            <div class="st-inning-nums">
+              <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span>
+            </div>
+            <div class="st-grid" style="margin-top:4px">
+              <div class="st-row">
+                <div class="st-team-label" style="color:#0E3386">CHC</div>
+                <div class="st-cells">
+                  <div class="st-cell chc-run has-runs">2</div>
+                  <div class="st-cell">0</div>
+                  <div class="st-cell chc-run has-runs">1</div>
+                  <div class="st-cell chc-run-3 has-runs">3</div>
+                  <div class="st-cell">0</div>
+                  <div class="st-cell chc-run-2 has-runs">2</div>
+                  <div class="st-cell chc-run has-runs">1</div>
+                  <div class="st-cell" style="border:2px solid #0E3386;color:#0E3386">—</div>
+                  <div class="st-cell">—</div>
+                </div>
+              </div>
+              <div class="st-row" style="margin-top:3px">
+                <div class="st-team-label" style="color:#C6011F">CIN</div>
+                <div class="st-cells">
+                  <div class="st-cell">0</div>
+                  <div class="st-cell cin-run has-runs">1</div>
+                  <div class="st-cell">0</div>
+                  <div class="st-cell cin-run-2 has-runs">2</div>
+                  <div class="st-cell cin-run-3 has-runs">3</div>
+                  <div class="st-cell">0</div>
+                  <div class="st-cell cin-run-2 has-runs">2</div>
+                  <div class="st-cell">—</div>
+                  <div class="st-cell">—</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Team Comparison -->
+      <div class="card">
+        <div class="card-header">Team Comparison</div>
+        <div class="cmp-section-head">Batting</div>
+        <div class="cmp-rows">
+          <div class="cmp-row">
+            <div class="cmp-val-l lead">.274</div>
+            <div class="cmp-middle"><div class="cmp-lbl">AVG</div><div class="cmp-bar-track"><div class="cmp-bar-l" style="width:52%;background:#0E3386"></div><div class="cmp-bar-r" style="width:48%;background:#C6011F"></div></div></div>
+            <div class="cmp-val-r">.251</div>
+          </div>
+          <div class="cmp-row">
+            <div class="cmp-val-l lead">.812</div>
+            <div class="cmp-middle"><div class="cmp-lbl">OPS</div><div class="cmp-bar-track"><div class="cmp-bar-l" style="width:55%;background:#0E3386"></div><div class="cmp-bar-r" style="width:45%;background:#C6011F"></div></div></div>
+            <div class="cmp-val-r">.743</div>
+          </div>
+          <div class="cmp-row">
+            <div class="cmp-val-l lead">187</div>
+            <div class="cmp-middle"><div class="cmp-lbl">HR</div><div class="cmp-bar-track"><div class="cmp-bar-l" style="width:54%;background:#0E3386"></div><div class="cmp-bar-r" style="width:46%;background:#C6011F"></div></div></div>
+            <div class="cmp-val-r">158</div>
+          </div>
+        </div>
+        <div class="cmp-section-head">Pitching</div>
+        <div class="cmp-rows">
+          <div class="cmp-row">
+            <div class="cmp-val-l lead">3.82</div>
+            <div class="cmp-middle"><div class="cmp-lbl">ERA</div><div class="cmp-bar-track"><div class="cmp-bar-l" style="width:55%;background:#0E3386"></div><div class="cmp-bar-r" style="width:45%;background:#C6011F"></div></div></div>
+            <div class="cmp-val-r">4.61</div>
+          </div>
+          <div class="cmp-row">
+            <div class="cmp-val-l lead">1.21</div>
+            <div class="cmp-middle"><div class="cmp-lbl">WHIP</div><div class="cmp-bar-track"><div class="cmp-bar-l" style="width:53%;background:#0E3386"></div><div class="cmp-bar-r" style="width:47%;background:#C6011F"></div></div></div>
+            <div class="cmp-val-r">1.38</div>
+          </div>
+          <div class="cmp-row">
+            <div class="cmp-val-l">8.4</div>
+            <div class="cmp-middle"><div class="cmp-lbl">K/9</div><div class="cmp-bar-track"><div class="cmp-bar-l" style="width:49%;background:#0E3386"></div><div class="cmp-bar-r" style="width:51%;background:#C6011F"></div></div></div>
+            <div class="cmp-val-r lead">8.7</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Season Series -->
+      <div class="card">
+        <div class="card-header">Season Series</div>
+        <div class="matchup-row"><div class="mu-date">Jun 19</div><div class="mu-teams">CHC @ CIN</div><div class="mu-score">9–8 (Live)</div><span class="mu-badge chc">CHC</span></div>
+        <div class="matchup-row"><div class="mu-date">Jun 18</div><div class="mu-teams">CHC @ CIN</div><div class="mu-score">4–7</div><span class="mu-badge cin">CIN</span></div>
+        <div class="matchup-row"><div class="mu-date">Jun 17</div><div class="mu-teams">CHC @ CIN</div><div class="mu-score">6–3</div><span class="mu-badge chc">CHC</span></div>
+        <div class="matchup-row"><div class="mu-date">May 4</div><div class="mu-teams">CIN @ CHC</div><div class="mu-score">2–5</div><span class="mu-badge chc">CHC</span></div>
+        <div class="matchup-row"><div class="mu-date">May 3</div><div class="mu-teams">CIN @ CHC</div><div class="mu-score">8–4</div><span class="mu-badge cin">CIN</span></div>
+        <div class="matchup-row"><div class="mu-date">May 2</div><div class="mu-teams">CIN @ CHC</div><div class="mu-score">3–9</div><span class="mu-badge chc">CHC</span></div>
+      </div>
+
+      <!-- Recent Games -->
+      <div class="card">
+        <div class="card-header">Recent Games</div>
+        <div class="recent-grid">
+          <div class="recent-col">
+            <div class="rc-head"><img src="https://a.espncdn.com/i/teamlogos/mlb/500/chc.png"> Cubs</div>
+            <div class="rg"><div class="rg-r w">W</div><span class="rg-opp">vs CIN</span><span class="rg-score">6–3</span></div>
+            <div class="rg"><div class="rg-r l">L</div><span class="rg-opp">@ CIN</span><span class="rg-score">4–7</span></div>
+            <div class="rg"><div class="rg-r w">W</div><span class="rg-opp">vs MIL</span><span class="rg-score">5–2</span></div>
+            <div class="rg"><div class="rg-r w">W</div><span class="rg-opp">vs MIL</span><span class="rg-score">7–4</span></div>
+            <div class="rg"><div class="rg-r w">W</div><span class="rg-opp">@ STL</span><span class="rg-score">4–3</span></div>
+          </div>
+          <div class="recent-col">
+            <div class="rc-head"><img src="https://a.espncdn.com/i/teamlogos/mlb/500/cin.png"> Reds</div>
+            <div class="rg"><div class="rg-r w">W</div><span class="rg-opp">vs CHC</span><span class="rg-score">7–4</span></div>
+            <div class="rg"><div class="rg-r l">L</div><span class="rg-opp">vs CHC</span><span class="rg-score">3–6</span></div>
+            <div class="rg"><div class="rg-r l">L</div><span class="rg-opp">@ PIT</span><span class="rg-score">1–4</span></div>
+            <div class="rg"><div class="rg-r w">W</div><span class="rg-opp">@ PIT</span><span class="rg-score">6–2</span></div>
+            <div class="rg"><div class="rg-r l">L</div><span class="rg-opp">vs MIL</span><span class="rg-score">2–5</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── STATS TAB ── -->
+    <div class="tab-panel" id="panel-stats">
+      <div class="card">
+        <div class="team-toggle" id="batters-toggle">
+          <button class="active" data-team="chc-bat"><div class="t-dot" style="background:#0E3386"></div> CHC Batters</button>
+          <button data-team="cin-bat"><div class="t-dot" style="background:#C6011F"></div> CIN Batters</button>
+        </div>
+        <div id="chc-bat">
+          <div class="stat-section-title">Chicago Cubs — Batting</div>
+          <div style="overflow-x:auto;-webkit-overflow-scrolling:touch">
+          <table class="stat-table" style="min-width:460px">
+            <thead><tr><th>Player</th><th>AB</th><th>R</th><th>H</th><th>RBI</th><th>BB</th><th>K</th><th>AVG</th><th>OBP</th><th>SLG</th></tr></thead>
+            <tbody>
+              <tr><td><span class="pname">J. Happ</span><span class="pos">CF</span></td><td>5</td><td>2</td><td class="hi">3</td><td>2</td><td>0</td><td>1</td><td>.282</td><td>.346</td><td>.441</td></tr>
+              <tr><td><span class="pname">K. Bryant</span><span class="pos">3B</span></td><td>5</td><td>1</td><td>2</td><td>1</td><td>0</td><td>2</td><td>.295</td><td>.371</td><td>.512</td></tr>
+              <tr><td><span class="pname">A. Rizzo</span><span class="pos">1B</span></td><td>4</td><td>2</td><td class="hi">3</td><td class="hi">3</td><td>1</td><td>0</td><td>.273</td><td>.391</td><td>.507</td></tr>
+              <tr><td><span class="pname">W. Contreras</span><span class="pos">C</span></td><td>4</td><td>1</td><td>2</td><td>2</td><td>1</td><td>1</td><td>.276</td><td>.355</td><td>.495</td></tr>
+              <tr><td><span class="pname">B. Zobrist</span><span class="pos">2B</span></td><td>4</td><td>2</td><td>2</td><td>1</td><td>1</td><td>0</td><td>.258</td><td>.338</td><td>.370</td></tr>
+              <tr><td><span class="pname">J. Baez</span><span class="pos">SS</span></td><td>5</td><td>1</td><td>1</td><td>1</td><td>0</td><td class="hi">3</td><td>.239</td><td>.267</td><td>.417</td></tr>
+              <tr><td><span class="pname">K. Schwarber</span><span class="pos">LF</span></td><td>4</td><td>1</td><td>1</td><td>1</td><td>1</td><td>2</td><td>.212</td><td>.317</td><td>.487</td></tr>
+              <tr><td><span class="pname">J. Almora Jr.</span><span class="pos">RF</span></td><td>3</td><td>1</td><td>0</td><td>0</td><td>1</td><td>1</td><td>.277</td><td>.306</td><td>.373</td></tr>
+            </tbody>
+          </table>
+          </div>
+        </div>
+        <div id="cin-bat" style="display:none">
+          <div class="stat-section-title">Cincinnati Reds — Batting</div>
+          <div style="overflow-x:auto;-webkit-overflow-scrolling:touch">
+          <table class="stat-table" style="min-width:460px">
+            <thead><tr><th>Player</th><th>AB</th><th>R</th><th>H</th><th>RBI</th><th>BB</th><th>K</th><th>AVG</th><th>OBP</th><th>SLG</th></tr></thead>
+            <tbody>
+              <tr><td><span class="pname">B. Hamilton</span><span class="pos">CF</span></td><td>5</td><td>1</td><td>2</td><td>0</td><td>0</td><td>2</td><td>.261</td><td>.298</td><td>.327</td></tr>
+              <tr><td><span class="pname">Z. Cozart</span><span class="pos">SS</span></td><td>4</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>.279</td><td>.318</td><td>.420</td></tr>
+              <tr><td><span class="pname">J. Votto</span><span class="pos">1B</span></td><td>4</td><td>2</td><td class="hi">3</td><td class="hi">3</td><td>1</td><td>0</td><td>.320</td><td>.445</td><td>.578</td></tr>
+              <tr><td><span class="pname">A. Duvall</span><span class="pos">LF</span></td><td>4</td><td>1</td><td>1</td><td>2</td><td>0</td><td class="hi">3</td><td>.241</td><td>.289</td><td>.498</td></tr>
+              <tr><td><span class="pname">S. Schebler</span><span class="pos">RF</span></td><td>4</td><td>1</td><td>2</td><td>1</td><td>0</td><td>1</td><td>.263</td><td>.309</td><td>.487</td></tr>
+              <tr><td><span class="pname">E. Suarez</span><span class="pos">3B</span></td><td>4</td><td>1</td><td>1</td><td>0</td><td>1</td><td>2</td><td>.260</td><td>.338</td><td>.461</td></tr>
+              <tr><td><span class="pname">D. Mesoraco</span><span class="pos">C</span></td><td>3</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>.237</td><td>.340</td><td>.441</td></tr>
+              <tr><td><span class="pname">G. Kivlehan</span><span class="pos">2B</span></td><td>3</td><td>0</td><td>0</td><td>0</td><td>0</td><td>2</td><td>.196</td><td>.224</td><td>.289</td></tr>
+            </tbody>
+          </table>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="stat-section-title">Pitching</div>
+        <div style="overflow-x:auto;-webkit-overflow-scrolling:touch">
+        <table class="stat-table" style="min-width:360px">
+          <thead><tr><th>Pitcher</th><th>IP</th><th>H</th><th>R</th><th>ER</th><th>BB</th><th>K</th><th>ERA</th></tr></thead>
+          <tbody>
+            <tr><td><span class="pname">J. Arrieta</span><span class="pos">W (12-6)</span></td><td class="hi">6.2</td><td>8</td><td>5</td><td>5</td><td>2</td><td class="hi">7</td><td>3.44</td></tr>
+            <tr><td><span class="pname">P. Rondon</span></td><td>0.2</td><td>1</td><td>2</td><td>2</td><td>2</td><td>0</td><td>4.21</td></tr>
+            <tr><td><span class="pname">H. Rondon</span><span class="pos">SV (28)</span></td><td>1.2</td><td>2</td><td>1</td><td>1</td><td>0</td><td>2</td><td>2.98</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <div class="vs-div">Cincinnati Reds</div>
+        <div style="overflow-x:auto;-webkit-overflow-scrolling:touch">
+        <table class="stat-table" style="min-width:360px">
+          <thead><tr><th>Pitcher</th><th>IP</th><th>H</th><th>R</th><th>ER</th><th>BB</th><th>K</th><th>ERA</th></tr></thead>
+          <tbody>
+            <tr><td><span class="pname">B. Finnegan</span><span class="pos">L (7-12)</span></td><td>3.1</td><td>7</td><td>6</td><td>6</td><td>2</td><td>3</td><td>5.30</td></tr>
+            <tr><td><span class="pname">M. Lorenzen</span></td><td>2.0</td><td>3</td><td>2</td><td>2</td><td>1</td><td>2</td><td>4.84</td></tr>
+            <tr><td><span class="pname">T. Antonucci</span></td><td>1.1</td><td>2</td><td>2</td><td>2</td><td>2</td><td>0</td><td>6.12</td></tr>
+            <tr><td><span class="pname">S. Duvall</span></td><td>1.1</td><td>2</td><td>1</td><td>0</td><td>0</td><td>1</td><td>3.55</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PLAYS TAB ── -->
+    <div class="tab-panel" id="panel-plays">
+      <div class="card">
+        <div class="plays-filter">
+          <button class="active" id="filter-all">All Plays</button>
+          <button id="filter-scoring">Scoring Plays</button>
+        </div>
+        <div class="inning-block open">
+          <div class="inning-header" onclick="toggleInning(this)">
+            <span class="inn-label">▲ TOP 8TH</span>
+            <div class="inn-summary"><span>1 Out</span><span>In Progress</span></div>
+            <span class="inn-toggle">▲</span>
+          </div>
+          <div class="inning-plays">
+            <div class="play-item scoring"><span class="play-badge chc">CHC</span><div class="play-desc"><span class="slabel">RUN</span>Reese McGuire doubled (369 ft.) to deep left, TJ Friell to 3rd — CHC scores</div><div class="play-score">CHC 9 · CIN 8</div></div>
+            <div class="play-item"><span class="play-badge chc">CHC</span><div class="play-desc">Ian Happ walked</div><div class="play-score">—</div></div>
+            <div class="play-item"><span class="play-badge chc">CHC</span><div class="play-desc">Pitching Change: M. Lorenzen replaces T. Antonucci</div><div class="play-score">—</div></div>
+          </div>
+        </div>
+        <div class="inning-block open">
+          <div class="inning-header" onclick="toggleInning(this)">
+            <span class="inn-label">▼ BOT 7TH</span>
+            <div class="inn-summary"><span>2 Runs</span><span>2 Hits</span><span>0 Errors</span></div>
+            <span class="inn-toggle">▲</span>
+          </div>
+          <div class="inning-plays">
+            <div class="play-item scoring"><span class="play-badge cin">CIN</span><div class="play-desc"><span class="slabel">RUN</span>Michael Busch singled to right center, Nick Hoerner scored</div><div class="play-score">CHC 8 · CIN 8</div></div>
+            <div class="play-item scoring"><span class="play-badge cin">CIN</span><div class="play-desc"><span class="slabel">RUN</span>Nick Hoerner doubled to deep center, Pete Crow-Armstrong scored</div><div class="play-score">CHC 8 · CIN 7</div></div>
+            <div class="play-item"><span class="play-badge cin">CIN</span><div class="play-desc">Pitching Change: Luis Ortiz replaced Taylor Rogers</div><div class="play-score">—</div></div>
+            <div class="play-item"><span class="play-badge cin">CIN</span><div class="play-desc">Kyle Tucker singled to right-center</div><div class="play-score">CHC 8 · CIN 5</div></div>
+          </div>
+        </div>
+        <div class="inning-block">
+          <div class="inning-header" onclick="toggleInning(this)">
+            <span class="inn-label">▲ TOP 7TH</span>
+            <div class="inn-summary"><span>1 Run</span><span>1 Hit</span><span>0 Errors</span></div>
+            <span class="inn-toggle">▲</span>
+          </div>
+          <div class="inning-plays">
+            <div class="play-item scoring"><span class="play-badge chc">CHC</span><div class="play-desc"><span class="slabel">RUN</span>Ian Happ singled to right center, Seiya Suzuki scored</div><div class="play-score">CHC 8 · CIN 5</div></div>
+            <div class="play-item"><span class="play-badge chc">CHC</span><div class="play-desc">Seiya Suzuki singled to right, Kyle Tucker to second</div><div class="play-score">—</div></div>
+          </div>
+        </div>
+        <div class="inning-block">
+          <div class="inning-header" onclick="toggleInning(this)">
+            <span class="inn-label">▼ BOT 5TH</span>
+            <div class="inn-summary"><span>3 Runs</span><span>3 Hits</span><span>0 Errors</span></div>
+            <span class="inn-toggle">▲</span>
+          </div>
+          <div class="inning-plays">
+            <div class="play-item scoring"><span class="play-badge cin">CIN</span><div class="play-desc"><span class="slabel">RUN</span>Jose Trevino doubled to left, TJ Friell scored</div><div class="play-score">CHC 6 · CIN 5</div></div>
+            <div class="play-item scoring"><span class="play-badge cin">CIN</span><div class="play-desc"><span class="slabel">RUN</span>Austin Hays tripled, Ely De La Cruz scored, Matt McLain scored</div><div class="play-score">CHC 6 · CIN 4</div></div>
+            <div class="play-item scoring"><span class="play-badge cin">CIN</span><div class="play-desc"><span class="slabel">RUN</span>William Benson singled, Matt McLain scored</div><div class="play-score">CHC 6 · CIN 2</div></div>
+          </div>
+        </div>
+        <div class="inning-block">
+          <div class="inning-header" onclick="toggleInning(this)">
+            <span class="inn-label">▲ TOP 4TH</span>
+            <div class="inn-summary"><span>3 Runs</span><span>4 Hits</span><span>0 Errors</span></div>
+            <span class="inn-toggle">▲</span>
+          </div>
+          <div class="inning-plays">
+            <div class="play-item scoring"><span class="play-badge chc">CHC</span><div class="play-desc"><span class="slabel">HR</span>Anthony Rizzo homered (389 ft.) to left, 2 runs scored</div><div class="play-score">CHC 6 · CIN 1</div></div>
+            <div class="play-item scoring"><span class="play-badge chc">CHC</span><div class="play-desc"><span class="slabel">RUN</span>Willson Contreras singled, Kris Bryant scored</div><div class="play-score">CHC 4 · CIN 1</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ODDS / NEWS placeholder tabs -->
+    <div class="tab-panel" id="panel-odds">
+      <div class="card" style="padding:40px;text-align:center;color:#aaa">Odds not available for completed games.</div>
+    </div>
+    <div class="tab-panel" id="panel-news">
+      <div class="card">
+        <div class="card-header">Related News</div>
+        <div style="padding:14px;border-bottom:1px solid #f5f5f5"><div style="font-size:12px;font-weight:700;color:#1a1a1a;line-height:1.4;margin-bottom:4px">Rizzo homers, drives in 3 as Cubs take series lead</div><div style="font-size:11px;color:#aaa">Yahoo Sports · 2h ago</div></div>
+        <div style="padding:14px;border-bottom:1px solid #f5f5f5"><div style="font-size:12px;font-weight:700;color:#1a1a1a;line-height:1.4;margin-bottom:4px">Arrieta earns 12th win, strikes out 7 in strong start</div><div style="font-size:11px;color:#aaa">Associated Press · 3h ago</div></div>
+        <div style="padding:14px"><div style="font-size:12px;font-weight:700;color:#1a1a1a;line-height:1.4;margin-bottom:4px">Votto continues historic season with 3-RBI day</div><div style="font-size:11px;color:#aaa">MLB.com · 4h ago</div></div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- RIGHT COLUMN -->
+  <aside class="right-col">
+    <div class="card">
+      <div class="card-header">Game Details</div>
+      <div class="detail-row"><span class="detail-icon">📅</span><div class="detail-text"><strong>Fri Jun 19, 2025</strong> · 12:05 PM</div></div>
+      <div class="detail-row"><span class="detail-icon">📍</span><div class="detail-text">Great American Ball Park · Cincinnati, OH</div></div>
+      <div class="detail-row"><span class="detail-icon">⚾</span><div class="detail-text"><strong>Umpires:</strong> HP Paul Clemons, 1B Edwin Jimenez, 2B Quinn Walcott, 3B Ramon De Jesus</div></div>
+      <div class="detail-row"><span class="detail-icon">🌤</span><div class="detail-text"><strong>Weather:</strong> 75°F · Overcast · Wind 7 MPH WNW</div></div>
+    </div>
+    <div class="ad-unit-right">
+      <div class="ad-tag">FIND YOUR<br>GREATNESS.</div>
+      <div class="ad-sub">nike.com</div>
+      <button class="ad-btn">Shop Now</button>
+    </div>
+    <div class="card">
+      <div class="card-header">Standings</div>
+      <div class="stabs" id="stabs">
+        <button class="active" data-div="nlc">NL Central</button>
+        <button data-div="nle">NL East</button>
+        <button data-div="ale">AL East</button>
+      </div>
+      <div id="div-nlc">
+        <table class="stbl" style="margin-top:4px">
+          <thead><tr><th></th><th>W</th><th>L</th><th>Pct</th><th>GB</th></tr></thead>
+          <tbody>
+            <tr style="background:#f0ebff"><td><div class="tc"><div class="dot" style="background:#0E3386"></div><span class="nm">CHC</span></div></td><td>89</td><td>73</td><td>.549</td><td>—</td></tr>
+            <tr><td><div class="tc"><div class="dot" style="background:#C6011F"></div><span class="nm">STL</span></div></td><td>86</td><td>76</td><td>.531</td><td>3.0</td></tr>
+            <tr><td><div class="tc"><div class="dot" style="background:#FFC52F"></div><span class="nm">MIL</span></div></td><td>83</td><td>79</td><td>.512</td><td>6.0</td></tr>
+            <tr style="background:#f0ebff"><td><div class="tc"><div class="dot" style="background:#C6011F"></div><span class="nm">CIN</span></div></td><td>68</td><td>94</td><td>.420</td><td>21.0</td></tr>
+            <tr><td><div class="tc"><div class="dot" style="background:#231F20"></div><span class="nm">PIT</span></div></td><td>63</td><td>99</td><td>.389</td><td>26.0</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div id="div-nle" style="display:none">
+        <table class="stbl" style="margin-top:4px">
+          <thead><tr><th></th><th>W</th><th>L</th><th>Pct</th><th>GB</th></tr></thead>
+          <tbody>
+            <tr><td><div class="tc"><div class="dot" style="background:#C0111F"></div><span class="nm">ATL</span></div></td><td>99</td><td>63</td><td>.611</td><td>—</td></tr>
+            <tr><td><div class="tc"><div class="dot" style="background:#E81828"></div><span class="nm">PHI</span></div></td><td>92</td><td>70</td><td>.568</td><td>7.0</td></tr>
+            <tr><td><div class="tc"><div class="dot" style="background:#002D62"></div><span class="nm">NYM</span></div></td><td>82</td><td>80</td><td>.506</td><td>17.0</td></tr>
+            <tr><td><div class="tc"><div class="dot" style="background:#BA0021"></div><span class="nm">WSH</span></div></td><td>71</td><td>91</td><td>.438</td><td>28.0</td></tr>
+            <tr><td><div class="tc"><div class="dot" style="background:#002D62"></div><span class="nm">MIA</span></div></td><td>62</td><td>100</td><td>.383</td><td>37.0</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div id="div-ale" style="display:none">
+        <table class="stbl" style="margin-top:4px">
+          <thead><tr><th></th><th>W</th><th>L</th><th>Pct</th><th>GB</th></tr></thead>
+          <tbody>
+            <tr><td><div class="tc"><div class="dot" style="background:#003087"></div><span class="nm">NYY</span></div></td><td>85</td><td>77</td><td>.525</td><td>—</td></tr>
+            <tr><td><div class="tc"><div class="dot" style="background:#BD3039"></div><span class="nm">BOS</span></div></td><td>84</td><td>78</td><td>.519</td><td>1.0</td></tr>
+            <tr><td><div class="tc"><div class="dot" style="background:#003087"></div><span class="nm">TOR</span></div></td><td>76</td><td>86</td><td>.469</td><td>9.0</td></tr>
+            <tr><td><div class="tc"><div class="dot" style="background:#DF4601"></div><span class="nm">BAL</span></div></td><td>75</td><td>87</td><td>.463</td><td>10.0</td></tr>
+            <tr><td><div class="tc"><div class="dot" style="background:#00385D"></div><span class="nm">TB</span></div></td><td>72</td><td>90</td><td>.444</td><td>13.0</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </aside>
+
+</div>
+
+<script>
+  // Main tabs
+  document.getElementById('tab-bar').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-tab]');
+    if (!btn) return;
+    document.querySelectorAll('#tab-bar button').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+  });
+
+  // Batter toggle
+  document.getElementById('batters-toggle').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-team]');
+    if (!btn) return;
+    document.querySelectorAll('#batters-toggle button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('chc-bat').style.display = btn.dataset.team === 'chc-bat' ? '' : 'none';
+    document.getElementById('cin-bat').style.display  = btn.dataset.team === 'cin-bat'  ? '' : 'none';
+  });
+
+  // Inning accordion
+  function toggleInning(header) {
+    header.closest('.inning-block').classList.toggle('open');
+  }
+
+  // Scoring plays filter
+  document.getElementById('filter-all').addEventListener('click', function() {
+    this.classList.add('active');
+    document.getElementById('filter-scoring').classList.remove('active');
+    document.querySelectorAll('.play-item').forEach(p => p.style.display = '');
+  });
+  document.getElementById('filter-scoring').addEventListener('click', function() {
+    this.classList.add('active');
+    document.getElementById('filter-all').classList.remove('active');
+    document.querySelectorAll('.play-item').forEach(p => {
+      p.style.display = p.classList.contains('scoring') ? '' : 'none';
+    });
+    document.querySelectorAll('.inning-block').forEach(b => b.classList.add('open'));
+  });
+
+  // Standings tabs
+  document.getElementById('stabs').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-div]');
+    if (!btn) return;
+    document.querySelectorAll('#stabs button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    ['nlc','nle','ale'].forEach(d => {
+      document.getElementById('div-' + d).style.display = d === btn.dataset.div ? '' : 'none';
+    });
+  });
+
+  // Pitch dot interaction — click to show toast
+  const toastColors = { 'Ball':'#22c55e', 'Strike':'#ef4444', 'Foul':'#f59e0b', 'In Flight':'#3b82f6' };
+  document.querySelectorAll('.pitch-dot').forEach(dot => {
+    dot.addEventListener('click', () => {
+      const num   = dot.id.replace('dot','');
+      const res   = dot.dataset.result;
+      const type  = dot.dataset.type;
+      const mph   = dot.dataset.mph;
+      const toast = document.getElementById('pitch-toast');
+      document.getElementById('toast-num').textContent    = num;
+      document.getElementById('toast-num').style.background = toastColors[res] || '#818cf8';
+      document.getElementById('toast-result').textContent = res;
+      document.getElementById('toast-detail').textContent = `${type} · ${mph} mph`;
+      toast.style.animation = 'none';
+      toast.offsetHeight; // reflow
+      toast.style.animation = 'toast-slide 0.2s ease both';
+    });
+  });
+</script>
+</body>
+</html>
